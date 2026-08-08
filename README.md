@@ -1,10 +1,71 @@
-# Pexels Media Browser — headless media SDK (web)
+# Pexels Media Browser — Headless Media SDK (Web)
 
 A framework-agnostic media SDK, a headless React component library, and the
-app that wires them together — built for the "Headless Media SDK +
-Component Library" take-home brief. **Scoped to the web platform.** See
-[Why React Native is out of scope here](#why-react-native-is-out-of-scope-here)
-below for the reasoning.
+web app that wires them together — built for the **"Headless Media SDK +
+Component Library"** take-home brief, scoped to the web platform.
+
+**Stack:** TypeScript · React 18 · Vite · Vitest · Storybook · TypeDoc ·
+ESLint + Prettier · [Pexels API](https://www.pexels.com/api/)
+
+---
+
+## Contents
+
+- [App flow](#app-flow)
+- [Quick start](#quick-start)
+- [Scripts](#scripts)
+- [Architecture](#architecture--modular-monolith-not-a-package-per-folder-monorepo)
+- [Where each deliverable lives](#where-each-deliverable-lives)
+- [Why React Native is out of scope here](#why-react-native-is-out-of-scope-here)
+- [AI-assisted vs. hand-written](#ai-assisted-vs-hand-written)
+- [How the skill docs were used](#how-the-skill-docs-were-used)
+- [Submission checklist](#submission-checklist)
+- [What was cut](#what-was-cut)
+
+---
+
+## App flow
+
+What a visitor actually does, end to end:
+
+```mermaid
+flowchart TD
+    A([Open the app]) --> B{Search bar}
+    B -->|leave empty| C[Curated / popular feed]
+    B -->|type a query| D[Pexels search results]
+    C --> E[Media Grid]
+    D --> E[Media Grid]
+    E -->|scrolls near the bottom| E
+    E -->|switch to Videos| F{Grid or Reels view}
+    E -->|tap a photo or video| G[Lightbox: full-size image or video,<br/>prev / next, keyboard nav, Download]
+    F -->|Grid| E
+    F -->|Reels| H[Reel Swiper: vertical swipe,<br/>active video autoplays]
+    G --> I[["view" / "download" event fires]]
+    H --> I
+    I --> J[Console log + in-app Activity panel]
+```
+
+In words:
+
+1. **Search or browse.** An empty search box shows Pexels' curated/popular
+   feed; typing a query searches it. Both are the same `useSearch()` hook —
+   only the request changes.
+2. **Scroll the grid.** The Grid loads more automatically as you approach
+   the bottom — no "Load more" button needed (it exists as a fallback, but
+   the scroll trigger fires first).
+3. **Switch media type.** A Photos/Videos toggle changes what the grid (and
+   search) returns. For videos, a second toggle offers **Grid** (same
+   tap-to-open behavior as photos) or **Reels** (vertical, swipeable,
+   autoplaying — a distinct experience from the grid).
+4. **Open the Lightbox.** Tapping any item opens a full-size view — image or
+   video — with Escape/←/→ keyboard navigation, focus trapped inside while
+   open, and focus returned to the item you tapped when you close it.
+5. **Download.** The Lightbox's Download button fetches the original-quality
+   file and saves it via the browser, separately from the event it fires.
+6. **Activity is tracked either way.** Every view/download fires an SDK
+   event: the SDK's own listener logs it to the console, and the app
+   independently shows the last 5 in an Activity panel — proving the two
+   subscriptions are genuinely decoupled.
 
 ## Quick start
 
@@ -14,7 +75,7 @@ cp .env.example .env.local   # add your free key from https://www.pexels.com/api
 npm run dev
 ```
 
-Other scripts:
+## Scripts
 
 | Command                    | What it does                                                |
 | -------------------------- | ----------------------------------------------------------- |
@@ -30,6 +91,7 @@ Other scripts:
 | `npm run test:watch`       | Same, in watch mode                                         |
 | `npm run lint`             | ESLint over the whole repo                                  |
 | `npm run format`           | Prettier — writes                                           |
+| `npm run format:check`     | Prettier — checks only, no writes                           |
 | `npm run verify`           | boundaries → typecheck → test → build, in one shot          |
 
 ## Architecture — modular monolith, not a package-per-folder monorepo
@@ -53,22 +115,27 @@ src/
              one to the other. Owns all CSS.
 ```
 
-```
-        app  ──────────────┬──────────────
-         │                 │
-         ▼                 ▼
-      react/  ⊘ never    ui/
-    (wrappers)  talks   (components)
-         │      to each      │
-         ▼      other        ▼
-       core/            (nothing —
-  (pure TS, zero UI)     pure props in)
+```mermaid
+flowchart TB
+    App["app<br/>search → grid → lightbox → reels"]
+    ReactWrap["media-react<br/>provider + hooks"]
+    UIComp["media-ui-react<br/>headless Grid / Lightbox / Reel Swiper"]
+    Core["media-core<br/>Pexels client · auth · events · cache"]
+
+    App --> ReactWrap
+    App --> UIComp
+    ReactWrap --> Core
+
+    ReactWrap -.->|never imports| UIComp
+    UIComp -.->|never imports| Core
 ```
 
 `scripts/check-boundaries.mjs` walks every `.ts`/`.tsx` file in each zone,
 resolves its relative imports, and fails the build (`npm run build` runs it
 first) if `core` or `ui` import anything from this repo, if `react` imports
-anything but `core`, or if `app` imports anything but `react`/`ui`.
+anything but `core`, or if `app` imports anything but `react`/`ui`. This has
+been tested live — a fake violation was injected, confirmed to fail the
+build, then reverted.
 
 ### Where each deliverable lives
 
@@ -79,6 +146,7 @@ anything but `core`, or if `app` imports anything but `react`/`ui`.
 | Headless components (`media-ui-react`) | `src/ui`                                                          |
 | UI app                                 | `src/app`                                                         |
 | Skill docs                             | `skills/wiring-data.SKILL.md`, `skills/using-components.SKILL.md` |
+| Unit tests                             | `*.test.ts(x)` alongside the code they cover (`npm test`)         |
 
 ## Why React Native is out of scope here
 
@@ -111,10 +179,11 @@ documented call rather than a silent gap:
 
 This project was built with Claude Code (Sonnet 5) doing the initial
 scaffolding and implementation end-to-end — SDK client, hooks, headless
-component logic, the app, the boundary-check script, and this README — from
-a plan the same assistant produced after reading the brief. Treat everything
-in `src/`, `scripts/`, and `skills/` as AI-drafted; **review, test with a
-real Pexels key, and adjust before treating it as final** — in particular:
+component logic, the app, the boundary-check script, the test suite, and
+this README — from a plan the same assistant produced after reading the
+brief. Treat everything in `src/`, `scripts/`, and `skills/` as AI-drafted;
+**review, test with a real Pexels key, and adjust before treating it as
+final** — in particular:
 
 - [ ] Run it against a live Pexels key and confirm search/curated/pagination behave as expected
 - [x] Sanity-check the Lightbox's keyboard/focus behavior — covered by `src/ui/Lightbox/useLightbox.test.ts`; still worth a manual pass in a real browser
@@ -173,6 +242,4 @@ conversation) is the record of that; link it in the checklist below.
   `storybook-static`, then push to a remote so the repo link resolves.
 
 Everything else originally listed here — the test suite, ESLint/Prettier —
-has since been closed; see the command table above.
-#   P i x e c e l - M e d i a  
- 
+has since been closed; see the [scripts table](#scripts) above.
