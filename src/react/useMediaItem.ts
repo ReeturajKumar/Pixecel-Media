@@ -15,14 +15,22 @@ export function useMediaItem(id: string | null, kind: MediaKind = 'photos'): Use
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    if (!id) {
-      setItem(null);
-      return;
-    }
-    let cancelled = false;
-    setLoading(true);
+  // id/kind changed — reset synchronously during render (see useSearch for
+  // the same pattern) rather than via setState at the top of the effect.
+  const itemKey = `${kind}:${id ?? ''}`;
+  const [prevItemKey, setPrevItemKey] = useState(itemKey);
+  if (itemKey !== prevItemKey) {
+    setPrevItemKey(itemKey);
+    setItem(null);
     setError(null);
+  }
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- signals fetch-start; see useSearch for why.
+    setLoading(true);
     client
       .getById(id, kind)
       .then((res) => {

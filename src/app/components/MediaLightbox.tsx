@@ -31,8 +31,15 @@ function downloadTargetFor(item: MediaItem): { url: string; filename: string } {
 /** Renders a photo or a video, per using-components.SKILL.md's contract. */
 export function MediaLightbox({ items, initialIndex, onClose }: MediaLightboxProps) {
   const { trackDownload } = useMediaActions();
-  const { index, isOpen, open, getOverlayProps, getCloseButtonProps, getNextButtonProps, getPrevButtonProps } =
-    useLightbox({ itemCount: items.length, onClose });
+  const {
+    index,
+    isOpen,
+    open,
+    getOverlayProps,
+    getCloseButtonProps,
+    getNextButtonProps,
+    getPrevButtonProps,
+  } = useLightbox({ itemCount: items.length, onClose });
 
   useEffect(() => {
     if (initialIndex !== null) open(initialIndex);

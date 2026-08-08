@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 export interface UseGridOptions {
   hasMore: boolean;
@@ -16,7 +16,9 @@ export interface UseGridOptions {
 export function useGrid({ hasMore, loading, onLoadMore, rootMargin = '200px' }: UseGridOptions) {
   const sentinelRef = useRef<HTMLElement | null>(null);
   const onLoadMoreRef = useRef(onLoadMore);
-  onLoadMoreRef.current = onLoadMore;
+  useLayoutEffect(() => {
+    onLoadMoreRef.current = onLoadMore;
+  });
 
   useEffect(() => {
     const node = sentinelRef.current;

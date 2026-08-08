@@ -12,7 +12,8 @@ export function ActivityLog({ entries }: { entries: ActivityEntry[] }) {
     <aside className="activity-log">
       <h2>Recent activity</h2>
       <p className="activity-log__note">
-        Subscribed independently via <code>useMediaEvents</code> — separate from media-core's default console logger.
+        Subscribed independently via <code>useMediaEvents</code> — separate from media-core's default console
+        logger.
       </p>
       <ul>
         {entries.map((entry, i) => (

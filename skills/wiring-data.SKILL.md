@@ -28,9 +28,9 @@ be read in `main.tsx`. If a hook needs the client, it calls
 import { useSearch } from '../react';
 
 const { items, loading, error, hasMore, loadMore } = useSearch({
-  query,          // '' (or omitted) means "browse curated/popular", not "no results"
+  query, // '' (or omitted) means "browse curated/popular", not "no results"
   kind: 'photos', // or 'videos'
-  perPage: 20,    // optional, defaults to 20
+  perPage: 20, // optional, defaults to 20
 });
 ```
 

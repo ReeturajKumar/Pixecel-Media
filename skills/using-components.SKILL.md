@@ -65,10 +65,11 @@ on the element.
   easy to assume the hook does more than it does:
   - Container: `scroll-snap-type: y mandatory; overflow-y: auto;`
   - Each item: `scroll-snap-align: start;`
-  
+
   Without that CSS, `activeIndex` still updates correctly (it's driven by
   `IntersectionObserver`, not by the snap behavior), but the paging won't
   feel like a reel — it'll just scroll.
+
 - `getItemProps(index)` returns a **callback ref**, not an object ref — don't
   wrap it in your own `useRef` and pass that instead; call the returned
   function through as-is (`ref={getItemProps(index).ref}` inside your own
@@ -81,18 +82,18 @@ on the element.
 
 If you're adding a `style` prop or a class with visual rules (color, font,
 border, shadow) inside `src/ui`, stop — that belongs in `src/app/styles`.
-The only exception is *behavioral* layout the interaction itself depends on
+The only exception is _behavioral_ layout the interaction itself depends on
 (there isn't one currently shipped; scroll-snap was deliberately left to the
 app, per above).
 
 ## Accessibility already handled vs. your job
 
-| Behavior | Built in? |
-|---|---|
-| Dialog role/aria-modal on lightbox | ✅ via `getOverlayProps()` |
-| Keyboard nav in lightbox (Esc/←/→) | ✅ automatic while open |
-| Focus trap / return-to-trigger | ✅ automatic |
-| Grid `list`/`listitem` roles | ✅ via `getGridProps()`/`getItemProps()` |
-| Alt text on images | ❌ your job — pull from the item's own `alt` field |
-| Visible focus states (`:focus-visible` styling) | ❌ your job — CSS only |
-| Reel swiper snap CSS | ❌ your job — see above |
+| Behavior                                        | Built in?                                          |
+| ----------------------------------------------- | -------------------------------------------------- |
+| Dialog role/aria-modal on lightbox              | ✅ via `getOverlayProps()`                         |
+| Keyboard nav in lightbox (Esc/←/→)              | ✅ automatic while open                            |
+| Focus trap / return-to-trigger                  | ✅ automatic                                       |
+| Grid `list`/`listitem` roles                    | ✅ via `getGridProps()`/`getItemProps()`           |
+| Alt text on images                              | ❌ your job — pull from the item's own `alt` field |
+| Visible focus states (`:focus-visible` styling) | ❌ your job — CSS only                             |
+| Reel swiper snap CSS                            | ❌ your job — see above                            |

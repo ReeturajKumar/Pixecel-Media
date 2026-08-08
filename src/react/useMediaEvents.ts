@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMediaCoreClient } from './MediaProvider';
 import type { MediaEventName, MediaEventPayload } from '../core';
 
@@ -10,7 +10,13 @@ import type { MediaEventName, MediaEventPayload } from '../core';
 export function useMediaEvents(event: MediaEventName, handler: (payload: MediaEventPayload) => void): void {
   const client = useMediaCoreClient();
   const handlerRef = useRef(handler);
-  handlerRef.current = handler;
+
+  // Keep the ref fresh via an effect rather than mutating it during render —
+  // refs aren't render output, so writing to `.current` while rendering can
+  // race with React's own bookkeeping (see react-hooks/refs).
+  useLayoutEffect(() => {
+    handlerRef.current = handler;
+  });
 
   useEffect(() => {
     return client.events.on(event, (payload) => handlerRef.current(payload));

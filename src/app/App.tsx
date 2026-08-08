@@ -58,7 +58,13 @@ export function App() {
         <ReelsView items={items} loading={loading} hasMore={hasMore} onLoadMore={loadMore} />
       ) : (
         <>
-          <MediaGrid items={items} loading={loading} hasMore={hasMore} onLoadMore={loadMore} onOpenItem={setLightboxIndex} />
+          <MediaGrid
+            items={items}
+            loading={loading}
+            hasMore={hasMore}
+            onLoadMore={loadMore}
+            onOpenItem={setLightboxIndex}
+          />
           <MediaLightbox items={items} initialIndex={lightboxIndex} onClose={() => setLightboxIndex(null)} />
         </>
       )}

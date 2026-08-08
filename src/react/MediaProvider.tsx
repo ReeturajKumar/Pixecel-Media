@@ -27,6 +27,7 @@ export function MediaProvider({ config, children }: MediaProviderProps) {
   return <MediaCoreContext.Provider value={client}>{children}</MediaCoreContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- the provider and its hook are intentionally colocated
 export function useMediaCoreClient(): MediaCoreClient {
   const client = useContext(MediaCoreContext);
   if (!client) {

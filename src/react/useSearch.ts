@@ -31,20 +31,33 @@ export function useSearch({ query = '', kind = 'photos', perPage = 20 }: UseSear
   const [error, setError] = useState<Error | null>(null);
   const requestId = useRef(0);
 
-  // query/kind changed — start over from page 1.
-  useEffect(() => {
+  // query/kind changed — reset synchronously during render (React's
+  // documented "adjusting state" pattern) instead of in an effect, so there's
+  // no extra render showing the previous query's stale items first.
+  const queryKey = `${kind}:${query}`;
+  const [prevQueryKey, setPrevQueryKey] = useState(queryKey);
+  if (queryKey !== prevQueryKey) {
+    setPrevQueryKey(queryKey);
     setItems([]);
     setPage(1);
     setNextPage(1);
     setError(null);
-  }, [query, kind]);
+  }
 
   useEffect(() => {
     if (nextPage === null) return;
     const id = ++requestId.current;
-    setLoading(true);
 
-    const request = query ? client.search({ query, page, perPage, kind }) : client.curated({ page, perPage, kind });
+    const request = query
+      ? client.search({ query, page, perPage, kind })
+      : client.curated({ page, perPage, kind });
+
+    // Signals "a fetch just started" — the actual result state (items /
+    // nextPage / error) is only ever set from the async callbacks below,
+    // which is the pattern react-hooks/set-state-in-effect wants; there's no
+    // cleaner way to flip `loading` on synchronously at the start of a fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
 
     request
       .then((res) => {
@@ -58,6 +71,10 @@ export function useSearch({ query = '', kind = 'photos', perPage = 20 }: UseSear
       .finally(() => {
         if (id === requestId.current) setLoading(false);
       });
+    // nextPage is read only as a start-of-effect guard; it's set by this same
+    // effect's .then(), so including it as a dep would re-run this effect a
+    // second time for the same page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, query, kind, page, perPage]);
 
   const loadMore = useCallback(() => {

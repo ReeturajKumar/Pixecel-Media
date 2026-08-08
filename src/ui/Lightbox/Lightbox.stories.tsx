@@ -19,8 +19,15 @@ const navBtnStyle: CSSProperties = {
 };
 
 function LightboxDemo() {
-  const { index, isOpen, open, getOverlayProps, getCloseButtonProps, getNextButtonProps, getPrevButtonProps } =
-    useLightbox({ itemCount: COLORS.length });
+  const {
+    index,
+    isOpen,
+    open,
+    getOverlayProps,
+    getCloseButtonProps,
+    getNextButtonProps,
+    getPrevButtonProps,
+  } = useLightbox({ itemCount: COLORS.length });
 
   return (
     <div>
@@ -29,7 +36,14 @@ function LightboxDemo() {
           <button
             key={color}
             onClick={() => open(i)}
-            style={{ width: 60, height: 60, background: color, border: 'none', borderRadius: 6, cursor: 'pointer' }}
+            style={{
+              width: 60,
+              height: 60,
+              background: color,
+              border: 'none',
+              borderRadius: 6,
+              cursor: 'pointer',
+            }}
             aria-label={`Open item ${i + 1}`}
           />
         ))}
@@ -37,7 +51,14 @@ function LightboxDemo() {
       {isOpen && index !== null && (
         <div
           {...getOverlayProps()}
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
           <button {...getPrevButtonProps()} style={navBtnStyle}>
             ‹
@@ -46,7 +67,10 @@ function LightboxDemo() {
           <button {...getNextButtonProps()} style={navBtnStyle}>
             ›
           </button>
-          <button {...getCloseButtonProps()} style={{ ...navBtnStyle, position: 'absolute', top: 20, right: 20 }}>
+          <button
+            {...getCloseButtonProps()}
+            style={{ ...navBtnStyle, position: 'absolute', top: 20, right: 20 }}
+          >
             ×
           </button>
         </div>

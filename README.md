@@ -16,16 +16,21 @@ npm run dev
 
 Other scripts:
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite dev server |
-| `npm run build` | Boundary check → typecheck → production build |
-| `npm run check:boundaries` | Fails if any package imports across a forbidden edge |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run preview` | Preview the production build locally |
-| `npm run docs:sdk` | TypeDoc over `media-core` + `media-react` → `dist-docs/sdk` |
-| `npm run storybook` | Storybook dev server for the headless components |
-| `npm run docs:components` | Static Storybook build → `storybook-static` |
+| Command                    | What it does                                                |
+| -------------------------- | ----------------------------------------------------------- |
+| `npm run dev`              | Vite dev server                                             |
+| `npm run build`            | Boundary check → typecheck → production build               |
+| `npm run check:boundaries` | Fails if any package imports across a forbidden edge        |
+| `npm run typecheck`        | `tsc --noEmit`                                              |
+| `npm run preview`          | Preview the production build locally                        |
+| `npm run docs:sdk`         | TypeDoc over `media-core` + `media-react` → `dist-docs/sdk` |
+| `npm run storybook`        | Storybook dev server for the headless components            |
+| `npm run docs:components`  | Static Storybook build → `storybook-static`                 |
+| `npm test`                 | Vitest unit suite (media-core, media-react, media-ui-react) |
+| `npm run test:watch`       | Same, in watch mode                                         |
+| `npm run lint`             | ESLint over the whole repo                                  |
+| `npm run format`           | Prettier — writes                                           |
+| `npm run verify`           | boundaries → typecheck → test → build, in one shot          |
 
 ## Architecture — modular monolith, not a package-per-folder monorepo
 
@@ -67,13 +72,13 @@ anything but `core`, or if `app` imports anything but `react`/`ui`.
 
 ### Where each deliverable lives
 
-| Brief deliverable | Location |
-|---|---|
-| Core SDK (`media-core`) | `src/core` |
-| React wrapper (`media-react`) | `src/react` |
-| Headless components (`media-ui-react`) | `src/ui` |
-| UI app | `src/app` |
-| Skill docs | `skills/wiring-data.SKILL.md`, `skills/using-components.SKILL.md` |
+| Brief deliverable                      | Location                                                          |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| Core SDK (`media-core`)                | `src/core`                                                        |
+| React wrapper (`media-react`)          | `src/react`                                                       |
+| Headless components (`media-ui-react`) | `src/ui`                                                          |
+| UI app                                 | `src/app`                                                         |
+| Skill docs                             | `skills/wiring-data.SKILL.md`, `skills/using-components.SKILL.md` |
 
 ## Why React Native is out of scope here
 
@@ -112,8 +117,9 @@ in `src/`, `scripts/`, and `skills/` as AI-drafted; **review, test with a
 real Pexels key, and adjust before treating it as final** — in particular:
 
 - [ ] Run it against a live Pexels key and confirm search/curated/pagination behave as expected
-- [ ] Sanity-check the Lightbox's keyboard/focus behavior in a real browser, not just by reading the hook
-- [ ] Decide if you want unit tests (Vitest) added — none are included yet
+- [x] Sanity-check the Lightbox's keyboard/focus behavior — covered by `src/ui/Lightbox/useLightbox.test.ts`; still worth a manual pass in a real browser
+- [x] Unit tests added — `npm test` (46 tests across media-core, media-react, media-ui-react)
+- [x] ESLint + Prettier added — `npm run lint` / `npm run format`
 - [ ] Fill in the [submission checklist](#submission-checklist) below with your own links
 
 ## How the skill docs were used
@@ -129,17 +135,17 @@ deliverable the brief marks "if time allows" — by following
 `using-components.SKILL.md` directly rather than improvising. Three rules
 from the skill doc visibly shaped the diff:
 
-1. *"The hook has no idea what 'next' content looks like — you render the
-   image/video for the current index."* → `useLightbox` itself needed **no
+1. _"The hook has no idea what 'next' content looks like — you render the
+   image/video for the current index."_ → `useLightbox` itself needed **no
    changes** to support video; only the app's render branch
    (`item.type === 'photo' ? <img> : <video>`) changed, confirming the
    headless/display split actually holds under a real feature addition.
-2. *"Spread the whole [prop-getter] object... don't hand-pick fields."* →
+2. _"Spread the whole [prop-getter] object... don't hand-pick fields."_ →
    `getOverlayProps()` / `getNextButtonProps()` / `getPrevButtonProps()`
    were kept as full spreads on the new video branch instead of
    reconstructing partial props for the `<video>` element.
-3. *"Closing returns focus to the trigger automatically — don't manually
-   `.focus()` it yourself."* → the video branch adds no focus-management
+3. _"Closing returns focus to the trigger automatically — don't manually
+   `.focus()` it yourself."_ → the video branch adds no focus-management
    code of its own; it relies on the same `useLightbox` close behavior the
    photo branch uses.
 
@@ -159,10 +165,12 @@ conversation) is the record of that; link it in the checklist below.
 ## What was cut
 
 - React Native (`media-native`, `media-ui-native`) — see
-  [above](#why-react-native-is-out-of-scope-here).
-- No automated test suite (Vitest is a natural fit given Vite — not wired
-  up; boundary enforcement and the Lightbox skill-doc test above are the
-  closest thing to regression coverage right now).
+  [above](#why-react-native-is-out-of-scope-here). Reconfirmed as out of
+  scope rather than reopened, since nothing else in the brief's evaluation
+  table depends on it.
 - Docs sites build locally but aren't deployed — pick a static host
   (Vercel / GitHub Pages / Netlify) for `dist`, `dist-docs/sdk`, and
-  `storybook-static`.
+  `storybook-static`, then push to a remote so the repo link resolves.
+
+Everything else originally listed here — the test suite, ESLint/Prettier —
+has since been closed; see the command table above.
