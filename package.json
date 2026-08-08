@@ -1,0 +1,41 @@
+{
+  "name": "media-sdk-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Headless media SDK (media-core, media-react, media-ui-react) + the web app that wires them together. Modular monolith: one package, four internal boundaries.",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check:boundaries && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "docs:sdk": "typedoc",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "docs:components": "storybook build"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typedoc": "^0.28.20",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0",
+    "storybook": "^10.5.7",
+    "@storybook/react-vite": "^10.5.7",
+    "@chromatic-com/storybook": "latest",
+    "@storybook/addon-vitest": "^10.5.7",
+    "@storybook/addon-a11y": "^10.5.7",
+    "@storybook/addon-docs": "^10.5.7",
+    "@storybook/addon-mcp": "latest",
+    "vitest": "latest",
+    "playwright": "latest",
+    "@vitest/browser-playwright": "latest",
+    "@vitest/coverage-v8": "latest"
+  }
+}
