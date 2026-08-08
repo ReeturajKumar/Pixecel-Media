@@ -40,7 +40,7 @@ flowchart TD
     E -->|tap a photo or video| G[Lightbox: full-size image or video,<br/>prev / next, keyboard nav, Download]
     F -->|Grid| E
     F -->|Reels| H[Reel Swiper: vertical swipe,<br/>active video autoplays]
-    G --> I[["view" / "download" event fires]]
+    G --> I[[view / download event fires]]
     H --> I
     I --> J[Console log + in-app Activity panel]
 ```
