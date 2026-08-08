@@ -1,9 +1,26 @@
+# dependencies
 node_modules
+
+# build output (regenerate with npm run build / docs:sdk / docs:components)
 dist
+dist-docs
+storybook-static
+
+# env / secrets — never commit a real Pexels key
 .env
 .env.local
-*.log
 
+# logs
+*.log
 *storybook.log
-storybook-static
-dist-docs
+
+# test/build caches
+coverage
+*.tsbuildinfo
+.eslintcache
+
+# editor / OS cruft
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
