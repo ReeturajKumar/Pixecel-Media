@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLightbox } from '../../ui';
 import { useMediaActions, type MediaItem } from '../../react';
+import { downloadFile } from '../lib/downloadFile';
 
 interface MediaLightboxProps {
   items: MediaItem[];
@@ -10,6 +11,21 @@ interface MediaLightboxProps {
 
 function bestMp4(item: Extract<MediaItem, { type: 'video' }>) {
   return item.files.find((f) => f.fileType === 'video/mp4') ?? item.files[0];
+}
+
+/** File to actually fetch/save, and the name to save it as. */
+function downloadTargetFor(item: MediaItem): { url: string; filename: string } {
+  if (item.type === 'photo') {
+    return {
+      url: item.src.original,
+      filename: `pexels-${item.photographer.replace(/\s+/g, '-').toLowerCase()}-${item.id}.jpg`,
+    };
+  }
+  const file = bestMp4(item);
+  return {
+    url: file?.link ?? item.thumbnail,
+    filename: `pexels-${item.author.replace(/\s+/g, '-').toLowerCase()}-${item.id}.mp4`,
+  };
 }
 
 /** Renders a photo or a video, per using-components.SKILL.md's contract. */
@@ -43,7 +59,14 @@ export function MediaLightbox({ items, initialIndex, onClose }: MediaLightboxPro
         )}
         <figcaption>
           {item.type === 'photo' ? item.photographer : item.author}
-          <button type="button" onClick={() => trackDownload(item)}>
+          <button
+            type="button"
+            onClick={() => {
+              trackDownload(item); // SDK activity event — analytics only
+              const { url, filename } = downloadTargetFor(item);
+              void downloadFile(url, filename); // the actual file save
+            }}
+          >
             Download
           </button>
         </figcaption>
