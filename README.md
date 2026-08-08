@@ -77,22 +77,27 @@ npm run dev
 
 ## Scripts
 
-| Command                    | What it does                                                |
-| -------------------------- | ----------------------------------------------------------- |
-| `npm run dev`              | Vite dev server                                             |
-| `npm run build`            | Boundary check → typecheck → production build               |
-| `npm run check:boundaries` | Fails if any package imports across a forbidden edge        |
-| `npm run typecheck`        | `tsc --noEmit`                                              |
-| `npm run preview`          | Preview the production build locally                        |
-| `npm run docs:sdk`         | TypeDoc over `media-core` + `media-react` → `dist-docs/sdk` |
-| `npm run storybook`        | Storybook dev server for the headless components            |
-| `npm run docs:components`  | Static Storybook build → `storybook-static`                 |
-| `npm test`                 | Vitest unit suite (media-core, media-react, media-ui-react) |
-| `npm run test:watch`       | Same, in watch mode                                         |
-| `npm run lint`             | ESLint over the whole repo                                  |
-| `npm run format`           | Prettier — writes                                           |
-| `npm run format:check`     | Prettier — checks only, no writes                           |
-| `npm run verify`           | boundaries → typecheck → test → build, in one shot          |
+| Command                    | What it does                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`              | Vite dev server                                                              |
+| `npm run build`            | Boundary check → typecheck → production build → `../media-sdk-web-dist/app`  |
+| `npm run check:boundaries` | Fails if any package imports across a forbidden edge                         |
+| `npm run typecheck`        | `tsc --noEmit`                                                               |
+| `npm run preview`          | Preview the production build locally                                         |
+| `npm run docs:sdk`         | TypeDoc over `media-core` + `media-react` → `../media-sdk-web-dist/sdk-docs` |
+| `npm run storybook`        | Storybook dev server for the headless components                             |
+| `npm run docs:components`  | Static Storybook build → `../media-sdk-web-dist/component-docs`              |
+| `npm test`                 | Vitest unit suite (media-core, media-react, media-ui-react)                  |
+| `npm run test:watch`       | Same, in watch mode                                                          |
+| `npm run lint`             | ESLint over the whole repo                                                   |
+| `npm run format`           | Prettier — writes                                                            |
+| `npm run format:check`     | Prettier — checks only, no writes                                            |
+| `npm run verify`           | boundaries → typecheck → test → build, in one shot                           |
+
+All three build/docs commands write outside this folder, into a sibling
+`media-sdk-web-dist/` next to `media-sdk-web/` (`app/`, `sdk-docs/`,
+`component-docs/`) — the repo itself never accumulates build artifacts, so
+`git status` and a zipped submission both stay source-only.
 
 ## Architecture — modular monolith, not a package-per-folder monorepo
 
@@ -225,11 +230,14 @@ conversation) is the record of that; link it in the checklist below.
 
 ## Submission checklist
 
-- [ ] GitHub repo link — not pushed yet, repo is local only
-- [ ] Live deployed app URL — `npm run build` output (`dist/`) is deploy-ready, not yet deployed
-- [x] SDK docs generate locally — `npm run docs:sdk` → `dist-docs/sdk` (TypeDoc over `src/core` + `src/react`) — not yet deployed
-- [x] Component docs generate locally — `npm run docs:components` → `storybook-static` (real stories for Grid/Lightbox/Reel Swiper, fake data, zero SDK imports) — not yet deployed
+- [x] GitHub repo link — **https://github.com/ReeturajKumar/Pixecel-Media**
+- [ ] Live deployed app URL — `npm run build` output (`../media-sdk-web-dist/app`) is deploy-ready, not yet deployed
+- [x] SDK docs generate locally — `npm run docs:sdk` → `../media-sdk-web-dist/sdk-docs` (TypeDoc over `src/core` + `src/react`) — not yet deployed
+- [x] Component docs generate locally — `npm run docs:components` → `../media-sdk-web-dist/component-docs` (real stories for Grid/Lightbox/Reel Swiper, fake data, zero SDK imports) — not yet deployed
 - [ ] Link(s) to the AI chat transcript(s) used while building
+
+See [SUBMISSION.md](SUBMISSION.md) for the consolidated version of this
+checklist meant for a reviewer to open first.
 
 ## What was cut
 
@@ -237,9 +245,9 @@ conversation) is the record of that; link it in the checklist below.
   [above](#why-react-native-is-out-of-scope-here). Reconfirmed as out of
   scope rather than reopened, since nothing else in the brief's evaluation
   table depends on it.
-- Docs sites build locally but aren't deployed — pick a static host
-  (Vercel / GitHub Pages / Netlify) for `dist`, `dist-docs/sdk`, and
-  `storybook-static`, then push to a remote so the repo link resolves.
+- Docs sites build locally but aren't deployed — the three folders under
+  `../media-sdk-web-dist/` (`app`, `sdk-docs`, `component-docs`) are each
+  ready to hand to a static host (Vercel, Netlify Drop, or GitHub Pages).
 
 Everything else originally listed here — the test suite, ESLint/Prettier —
 has since been closed; see the [scripts table](#scripts) above.

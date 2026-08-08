@@ -1,7 +1,10 @@
 # dependencies
 node_modules
 
-# build output (regenerate with npm run build / docs:sdk / docs:components)
+# build output — generated OUTSIDE this folder by design (see vite.config.ts /
+# typedoc.json / the docs:components script): ../media-sdk-web-dist/. These
+# entries are just a safety net in case anything ever falls back to its
+# in-project default.
 dist
 dist-docs
 storybook-static

@@ -17,6 +17,14 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // — fast, no browser needed. `npm run test:storybook` runs the other.
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // Generated output lives outside the project folder (a sibling
+    // "media-sdk-web-dist/" next to media-sdk-web/) so the repo itself stays
+    // free of build artifacts — see docs:sdk / docs:components for the
+    // matching TypeDoc/Storybook output locations.
+    outDir: '../media-sdk-web-dist/app',
+    emptyOutDir: true,
+  },
   test: {
     projects: [
       {

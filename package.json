@@ -19,8 +19,8 @@
     "verify": "npm run check:boundaries && npm run typecheck && npm test && npm run build",
     "docs:sdk": "typedoc",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "docs:components": "storybook build"
+    "build-storybook": "storybook build -o ../media-sdk-web-dist/component-docs",
+    "docs:components": "storybook build -o ../media-sdk-web-dist/component-docs"
   },
   "dependencies": {
     "react": "^18.3.1",

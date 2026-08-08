@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/core/index.ts", "src/react/index.ts"],
-  "out": "dist-docs/sdk",
+  "out": "../media-sdk-web-dist/sdk-docs",
   "name": "media-core + media-react — SDK docs",
   "readme": "none",
   "excludePrivate": true,
